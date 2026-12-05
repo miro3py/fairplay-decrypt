@@ -1,0 +1,34 @@
+name: Build iOS Bundle
+
+on:
+  workflow_dispatch: # Omogućuje ručno pokretanje iz kartice "Actions" na GitHubu
+
+permissions:
+  contents: write # Potrebno za kreiranje Draft Releasea i upload datoteka
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Build bundle
+        working-directory: credential-retrieval
+        run: make
+
+      - name: Package bundle
+        working-directory: credential-retrieval/build
+        run: zip -r bundle.zip bundle
+
+      - name: Upload to Draft Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: bundle-${{ github.run_number }}
+          name: Bundle Build #${{ github.run_number }}
+          draft: true
+          files: credential-retrieval/build/bundle.zip
